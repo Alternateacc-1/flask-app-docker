@@ -1,0 +1,28 @@
+FROM python:3.14-slim AS builder
+
+WORKDIR /app
+
+COPY requirements.txt .
+
+RUN pip install -r requirements.txt --target /app/libraries
+
+# All the work of python:3.14-slim part is done ,since mujhe joh bhi chayie woh /app/libraries me rakha hu hai
+
+COPY . .
+
+# I will take another base image to make the size even lesser
+
+FROM  gcr.io/distroless/python3-debian13 AS deployer
+
+WORKDIR /app
+
+COPY --from=builder /app/libraries /app/libraries
+
+COPY --from=builder /app .
+
+ENV PYTHONPATH=/app/libraries
+
+EXPOSE 80
+# It is not mandatory to always write expose in the Docker file, it is for the Dockerfile reader to uderstand that during this containerization process which port is used/opened 
+
+CMD ["run.py"]
