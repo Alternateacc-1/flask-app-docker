@@ -1,24 +1,14 @@
-# Base image (OS)
+FROM python:3.14
 
-FROM python:3.14-slim
-
-# Working directory
+LABEL maintainer=" About_You"
 
 WORKDIR /app
 
-# Copy src code to container
-
 COPY . .
 
-# Run the build commands
-
-RUN pip install -r requirements.txt
-
-# expose port 80
+RUN  pip install -r requirements.txt
 
 EXPOSE 80
-
-# serve the app / run the app (keep it running)
 
 CMD ["python","run.py"]
 
